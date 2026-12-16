@@ -1,0 +1,27 @@
+# ==========================================================
+#  AI 生成嘅原圖同批次記錄唔入 Git（太大、可以重生）
+# ==========================================================
+tools/raw/
+tools/_res-*.json
+tools/batch-*.json
+tools/retry-*.json
+tools/art-manifest.json
+tools/_gh-*.json
+
+# --- 系統／暫存檔 ---
+Thumbs.db
+desktop.ini
+.DS_Store
+~$*
+*.tmp
+*.bak
+*.log
+*.orig
+
+# --- 機密檔（永遠唔好入 Git）---
+*.key
+*.pem
+*.pfx
+.env
+.env.*
+!.env.example
