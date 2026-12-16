@@ -308,6 +308,24 @@ h2.sec small{font-weight:600;color:var(--ink2);font-size:.78em}
 }
 .democard .dsay{font-size:.95em;font-weight:700;color:var(--ink2);margin-top:9px;line-height:1.45}
 .democard .dsay b{color:var(--green-d)}
+/* ---------- 本題小結 + 價值觀 ---------- */
+.democard .dsum{margin-top:10px;border-top:2px dashed #BFE6CE;padding-top:9px}
+.democard .dsum .sumline{font-size:.95em;font-weight:700;color:var(--ink2);line-height:1.5;margin-bottom:5px}
+.democard .dsum .sumline b{color:var(--ink)}
+.democard .dsum .vtag{
+  display:inline-block;background:#fff;border:2px solid #A8E2BE;border-radius:999px;
+  padding:3px 11px;margin:3px 6px 0 0;font-size:.92em;font-weight:800;color:var(--green-d)
+}
+.democard .dsum .vdesc{font-size:.85em;color:var(--ink2);line-height:1.45;margin-top:6px}
+
+/* 價值觀對照表（學習記錄） */
+.vtable{display:grid;gap:7px;margin:12px 0;max-width:720px;margin-left:auto;margin-right:auto}
+.vrow{display:flex;align-items:flex-start;gap:10px;background:#FBF8F1;border:2px solid var(--line);border-radius:15px;padding:9px 12px;text-align:left}
+.vrow .vi{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:17px;color:#fff;flex:0 0 auto}
+.vrow .vn{font-weight:800;font-size:1em;min-width:96px}
+.vrow .vd{font-size:.86em;color:var(--ink2);line-height:1.4;flex:1 1 auto}
+.vrow .vc{font-size:.85em;font-weight:800;color:var(--ink2);white-space:nowrap}
+.vrow .vq{font-size:.78em;color:var(--ink3);font-weight:700;letter-spacing:.5px;margin-top:2px}
 
 .tools{display:flex;gap:9px;margin-top:11px;flex-wrap:wrap}
 .tools .btn{flex:1 1 140px;font-size:1em;padding:12px 14px}
@@ -523,6 +541,7 @@ h2.sec small{font-weight:600;color:var(--ink2);font-size:.78em}
           <div class="dhead">📘 正確做法示範</div>
           <div class="dbody" id="demoBody"></div>
           <div class="dsay" id="demoSay"></div>
+          <div class="dsum" id="demoSum"></div>
         </div>
       </div>
 
@@ -634,6 +653,8 @@ h2.sec small{font-weight:600;color:var(--ink2);font-size:.78em}
     <div class="kpis" id="kpis"></div>
     <h2 class="sec">各項學習目標掌握度 <small>掌握度＝第一次就答啱次數 ÷ 總嘗試次數</small></h2>
     <div class="mastery" id="recMastery"></div>
+    <h2 class="sec">十二種首要價值觀對照 <small>教育局《價值觀教育》・每條題目扣連嘅價值觀</small></h2>
+    <div class="vtable" id="recValues"></div>
     <div class="row">
       <button class="btn ghost" id="btnCsv">⬇️ 匯出 CSV</button>
       <button class="btn ghost" id="btnClear2">🗑️ 清除記錄</button>
@@ -682,7 +703,7 @@ function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} 
    ============================================================ */
 const TARGETS = [
   {id:"thankyou", name:"收禮物講「多謝」",   phrase:"多謝",     color:"#E0568A", icon:"🎁"},
-  {id:"please",   name:"受幫助講「唔該」",   phrase:"唔該",     color:"#3B6BE0", icon:"🤝"},
+  {id:"please",   name:"請人幫手講「唔該」",   phrase:"唔該",     color:"#3B6BE0", icon:"🤝"},
   {id:"merry",    name:"聖誕講「聖誕快樂」", phrase:"聖誕快樂", color:"#31A45B", icon:"🎄"},
   {id:"study",    name:"拜年講「新年快樂」", phrase:"新年快樂", color:"#E0544A", icon:"🧧"},
   {id:"share",    name:"分食物俾同學",        phrase:"請你食",   color:"#FF8A3C", icon:"🍎"},
@@ -694,7 +715,7 @@ const TARGETS = [
 
 const STATIONS = [
   {id:"birthday",  name:"生日會",   phrase:"多謝",     color:"#E0568A", icon:"🎂", desc:"收禮物要講「多謝」"},
-  {id:"please",    name:"請人幫手", phrase:"唔該",     color:"#3B6BE0", icon:"🤝", desc:"受幫助要講「唔該」"},
+  {id:"please",    name:"請人幫手", phrase:"唔該",     color:"#3B6BE0", icon:"🤝", desc:"請人幫手要講「唔該」"},
   {id:"christmas", name:"聖誕節",   phrase:"聖誕快樂", color:"#31A45B", icon:"🎄", desc:"同大家講「聖誕快樂」"},
   {id:"lny",       name:"農曆新年", phrase:"新年快樂", color:"#E0544A", icon:"🧧", desc:"拜年講「新年快樂・恭喜發財」"},
   {id:"share",     name:"分享食物", phrase:"請你食",   color:"#FF8A3C", icon:"🍎", desc:"遞食物俾同學"},
@@ -705,125 +726,148 @@ const STATIONS = [
 ];
 
 /* ============================================================
+   2b. 十二種首要價值觀和態度（教育局《價值觀教育》）
+        https://www.edb.gov.hk/tc/curriculum-development/4-key-tasks/moral-civic/index.html
+        每條題目都會連去 1–2 個價值觀，答完題喺「本題小結」顯示。
+   ============================================================ */
+const VALUES=[
+  {id:"perseverance", name:"堅毅",       icon:"🌱", color:"#2FA37C", desc:"遇到唔容易嘅事唔退縮，肯再試過"},
+  {id:"respect",      name:"尊重他人",   icon:"🤝", color:"#3C6EA5", desc:"有禮貌、有分寸，唔會忽略對方"},
+  {id:"responsibility",name:"責任感",   icon:"✅", color:"#0EA5A5", desc:"做好自己份工，對自己嘅行為負責"},
+  {id:"identity",     name:"國民身份認同",icon:"🇭🇰", color:"#E0544A", desc:"認識並珍視香港嘅傳統習俗"},
+  {id:"commitment",   name:"承擔精神",   icon:"💪", color:"#F2A33C", desc:"主動承擔，做嘢唔推卸"},
+  {id:"integrity",    name:"誠信",       icon:"💛", color:"#E0A800", desc:"真誠待人，講嘅說話做得到"},
+  {id:"benevolence",  name:"仁愛",       icon:"🫶", color:"#E0568A", desc:"關心別人，珍惜別人嘅心意"},
+  {id:"law",          name:"守法",       icon:"📏", color:"#7C5CE0", desc:"守規矩、排隊、唔貪心"},
+  {id:"empathy",      name:"同理心",     icon:"💭", color:"#2AA8B8", desc:"諗到對方嘅感受，唔令人唔舒服"},
+  {id:"diligence",    name:"勤勞",       icon:"🛠️", color:"#8A6D3B", desc:"認真做好每件事，耐心做到"},
+  {id:"unity",        name:"團結",       icon:"🤗", color:"#C2185B", desc:"同大家合作、互相幫手"},
+  {id:"filial",       name:"孝親",       icon:"🏠", color:"#6B7B3A", desc:"尊敬長輩、孝順家人"}
+];
+const VALUE_MAP={};
+VALUES.forEach(function(v){ VALUE_MAP[v.id]=v; });
+function valueOf(id){ return VALUE_MAP[id]||null; }
+
+/* ============================================================
    3. 題庫
    ============================================================ */
 const QUESTIONS = [
   /* 生日會：多謝 */
   {id:"b1", station:"birthday", target:"thankyou", scene:"gift", type:"speak",
    prompt:"朋友送咗禮物俾你，你會點講？", ans:"多謝",
-   wrong:["生日快樂","恭喜發財","唔該"], hint:"收咗禮物要講「多謝」"},
+   wrong:["生日快樂","恭喜發財","唔該"], hint:"收咗禮物要講「多謝」", vals:["benevolence","integrity"], sum:"收到禮物要講「多謝」，顯示你珍惜對方嘅心意。"},
   {id:"b2", station:"birthday", target:"thankyou", scene:"gift", type:"act",
    prompt:"朋友舉住禮物遞俾你，你會點做？", ans:"receive",
-   wrong:["ignore","takeAlone","walkAway"], hint:"雙手接過，望住對方講「多謝」"},
+   wrong:["ignore","takeAlone","walkAway"], hint:"雙手接過，望住對方講「多謝」", vals:["respect","benevolence"], sum:"用兩隻手接過禮物，係對送禮物嘅人嘅尊重。"},
   {id:"b3", station:"birthday", target:"thankyou", scene:"unwrap", type:"speak",
    prompt:"接過禮物，拆開之前應該先講啲乜？", ans:"多謝",
-   wrong:["唔該","恭喜發財","對唔住"], hint:"接過別人的嘢就要講「多謝」"},
+   wrong:["唔該","恭喜發財","對唔住"], hint:"接過別人的嘢就要講「多謝」", vals:["integrity"], sum:"未拆之前先講「多謝」，先表達到你係真心嘅。"},
   {id:"b4", station:"birthday", target:"thankyou", scene:"giftOffer", type:"act", hard:true,
    prompt:"你想送禮物俾朋友，你會點做？", ans:"offerGift",
-   wrong:["holdOwn","ignore","takeAlone"], hint:"雙手遞上 + 講「呢個送俾你」"},
+   wrong:["holdOwn","ignore","takeAlone"], hint:"雙手遞上 + 講「呢個送俾你」", vals:["benevolence","unity"], sum:"主動送禮物俾朋友，係你同大家分享關心。"},
 
   /* 請人幫手：唔該 */
   {id:"p1", station:"please", target:"please", scene:"shelf", type:"speak",
-   prompt:"同學幫你攞高格嘅嘢，你會點講？", ans:"唔該",
-   wrong:["多謝","生日快樂","新年快樂"], hint:"請人幫手要講「唔該」"},
+   prompt:"你想請同學幫你攞高格嘅嘢，你會點講？", ans:"唔該",
+   wrong:["多謝","生日快樂","新年快樂"], hint:"請人幫手要講「唔該」", vals:["respect","empathy"], sum:"請人幫手要講「唔該」，唔好淨係指住就要人幫。"},
   {id:"p2", station:"please", target:"please", scene:"door", type:"speak",
-   prompt:"老師幫你開住門，你會點講？", ans:"唔該",
-   wrong:["多謝","聖誕快樂","新年快樂"], hint:"老師幫你，要講「唔該」"},
+   prompt:"你想請老師幫你開住道門，你會點講？", ans:"唔該",
+   wrong:["多謝","聖誕快樂","新年快樂"], hint:"請老師幫手，要講「唔該」", vals:["respect","empathy"], sum:"請老師幫手要講「唔該」，唔好淨係用手指住。"},
   {id:"p3", station:"please", target:"please", scene:"shelf", type:"act",
    prompt:"同學幫你攞嘢，你會點做？", ans:"smileReceive",
-   wrong:["ignore","takeAlone","walkAway"], hint:"望住對方，微笑講「唔該」"},
+   wrong:["ignore","takeAlone","walkAway"], hint:"望住對方，微笑講「多謝」", vals:["benevolence","integrity"], sum:"別人幫你攞嘢，要望住對方笑一笑講「多謝」。"},
   {id:"p4", station:"please", target:"please", scene:"shelf", type:"act", hard:true,
    prompt:"你想同學幫你攞嘢，你會點做？", ans:"pointAsk",
-   wrong:["standWait","takeAlone","ignore"], hint:"指一指，再講「唔該可唔可以幫我…」"},
+   wrong:["standWait","takeAlone","ignore"], hint:"指一指，再講「唔該可唔可以幫我…」", vals:["perseverance","empathy"], sum:"需要幫手要主動開口講，唔好唔出聲等。"},
 
   /* 聖誕節：聖誕快樂 */
   {id:"c1", station:"christmas", target:"merry", scene:"xmas", type:"speak",
    prompt:"聖誕聯歡會見到老師，你會點講？", ans:"聖誕快樂",
-   wrong:["多謝","唔該","早晨"], hint:"聖誕節見面要講「聖誕快樂」"},
+   wrong:["多謝","唔該","早晨"], hint:"聖誕節見面要講「聖誕快樂」", vals:["benevolence","respect"], sum:"主動同老師講「聖誕快樂」，係關心亦係有禮貌。"},
   {id:"c2", station:"christmas", target:"merry", scene:"xmas", type:"act",
    prompt:"見到同學，你會點做？", ans:"wave",
-   wrong:["ignore","phone","walkAway"], hint:"望住對方，揮手微笑講「聖誕快樂」"},
+   wrong:["ignore","phone","walkAway"], hint:"望住對方，揮手微笑講「聖誕快樂」", vals:["respect"], sum:"見到同學揮揮手笑一笑，大家都知道你打招呼。"},
   {id:"c3", station:"christmas", target:"thankyou", scene:"unwrap", type:"speak",
    prompt:"你收到聖誕禮物，你會點講？", ans:"多謝",
-   wrong:["聖誕快樂","恭喜發財","唔該"], hint:"收禮物講「多謝」，唔係「聖誕快樂」"},
+   wrong:["聖誕快樂","恭喜發財","唔該"], hint:"收禮物講「多謝」，唔係「聖誕快樂」", vals:["integrity","benevolence"], sum:"收咗禮物要講「多謝」，唔好淨係收唔講。"},
   {id:"c4", station:"christmas", target:"merry", scene:"xmas", type:"speak", hard:true,
    prompt:"同學祝你聖誕快樂，你可以點回覆？", ans:"聖誕快樂",
-   wrong:["新年快樂","多謝","恭喜發財"], hint:"聖誕節要回「聖誕快樂」，唔係「新年快樂」"},
+   wrong:["新年快樂","多謝","恭喜發財"], hint:"聖誕節要回「聖誕快樂」，唔係「新年快樂」", vals:["empathy","integrity"], sum:"回祝福要睇清楚係聖誕定新年，講錯咗就唔啱。"},
 
   /* 農曆新年：新年快樂・恭喜發財 */
   {id:"l1", station:"lny", target:"study", scene:"lnyFriend", type:"speak",
    prompt:"你想同同學拜年，你會點講？", ans:"新年快樂",
-   wrong:["早晨","再見","多謝老師"], hint:"新年同同學講「新年快樂」"},
+   wrong:["早晨","再見","多謝老師"], hint:"新年同同學講「新年快樂」", vals:["identity","benevolence"], sum:"新年同同學講「新年快樂」，係香港人過新年的習慣。"},
   {id:"l2", station:"lny", target:"study", scene:"lny", type:"speak",
    prompt:"老師祝你新年快樂，你可以點回覆？", ans:"恭喜發財",
-   wrong:["早晨","聖誕快樂","唔該"], hint:"老師祝福你，回一句「恭喜發財」"},
+   wrong:["早晨","聖誕快樂","唔該"], hint:"老師祝福你，回一句「恭喜發財」", vals:["identity","integrity"], sum:"老師祝福你，回一句「恭喜發財」就啱晒。"},
   {id:"l3", station:"lny", target:"study", scene:"envelope", type:"act",
    prompt:"你收到一個利是，你會點做？", ans:"receiveEnvelope",
-   wrong:["takeAlone","ignore","walkAway"], hint:"雙手接過，講「多謝老師，恭喜發財」"},
+   wrong:["takeAlone","ignore","walkAway"], hint:"雙手接過，講「多謝老師，恭喜發財」", vals:["respect","filial"], sum:"利是通常係長輩派嘅，要用兩隻手接，再講「多謝」。"},
   {id:"l4", station:"lny", target:"study", scene:"lny", type:"act", hard:true,
    prompt:"你想同老師拜年，你會點做？", ans:"bow",
-   wrong:["standIgnore","phone","walkAway"], hint:"望住對方，拱手微笑講「新年快樂，多謝老師」"},
+   wrong:["standIgnore","phone","walkAway"], hint:"望住對方，拱手微笑講「新年快樂，多謝老師」", vals:["filial","respect"], sum:"同老師拜年要拱手微笑講「新年快樂，多謝老師」。"},
 
   /* 分享食物 */
   {id:"s1", station:"share", target:"share", scene:"share", type:"act",
    prompt:"面前有一碟餅仔，你想分俾同學，你會點做？", ans:"offerFood",
-   wrong:["takeOwn","ignore","walkAway"], hint:"攞起食物，雙手遞俾同學"},
+   wrong:["takeOwn","ignore","walkAway"], hint:"攞起食物，雙手遞俾同學", vals:["benevolence","unity"], sum:"分食物俾同學，係學識同大家分享。"},
   {id:"s2", station:"share", target:"share", scene:"share", type:"act",
    prompt:"同學想攞杯水但攞唔到，你會點做？", ans:"offerCup",
-   wrong:["ignore","takeOwn","walkAway"], hint:"攞杯水遞俾佢，講「請你用」"},
+   wrong:["ignore","takeOwn","walkAway"], hint:"攞杯水遞俾佢，講「請你用」", vals:["empathy","benevolence"], sum:"留意到同學攞唔到水，攞杯水遞俾佢。"},
   {id:"s3", station:"share", target:"share", scene:"share", type:"speak",
    prompt:"你遞咗食物俾同學，你可以講啲乜？", ans:"請你食",
-   wrong:["唔關我事","你走開","我自己食"], hint:"分享時要講「請你食」"},
+   wrong:["唔關我事","你走開","我自己食"], hint:"分享時要講「請你食」", vals:["respect","benevolence"], sum:"遞食物俾人要講「請你食」，唔係淨係遞。"},
   {id:"s4", station:"share", target:"share", scene:"share", type:"act", hard:true,
    prompt:"枱面有食物，你想分俾晒三個同學，你會點做？", ans:"offerFood",
-   wrong:["takeOwn","ignore","walkAway"], hint:"逐個遞俾每位同學，每位都講「請你食」"},
+   wrong:["takeOwn","ignore","walkAway"], hint:"逐個遞俾每位同學，每位都講「請你食」", vals:["diligence","unity"], sum:"三個同學都要分，耐心逐個遞，唔可以只顧自己。"},
 
   /* ---------- 早晨／再見 ---------- */
   {id:"g1", station:"greet", target:"greet", scene:"greet", type:"speak",
    prompt:"早晨返學見到老師，你會點講？", ans:"早晨",
-   wrong:["唔該","多謝","唔好意思"], hint:"早晨返學見到老師，要講「早晨」"},
+   wrong:["唔該","多謝","唔好意思"], hint:"早晨返學見到老師，要講「早晨」", vals:["respect","filial"], sum:"返學見到老師主動講「早晨」，係尊敬老師。"},
   {id:"g2", station:"greet", target:"greet", scene:"bye", type:"speak",
    prompt:"放學離開時，你會同老師講啲乜？", ans:"再見",
-   wrong:["早晨","多謝","唔該"], hint:"離開時要講「再見」"},
+   wrong:["早晨","多謝","唔該"], hint:"離開時要講「再見」", vals:["respect"], sum:"離開時講「再見」，唔好靜靜咁走咗。"},
   {id:"g3", station:"greet", target:"greet", scene:"greet", type:"speak",
    prompt:"老師同你講「早晨」，你會點回覆？", ans:"早晨",
-   wrong:["唔該","多謝","唔好意思"], hint:"老師同你講早晨，你都要回一句「早晨」"},
+   wrong:["唔該","多謝","唔好意思"], hint:"老師同你講早晨，你都要回一句「早晨」", vals:["integrity","respect"], sum:"老師同你講早晨，你都要回一句。"},
   {id:"g4", station:"greet", target:"greet", scene:"bye", type:"act", hard:true,
    prompt:"離開時同老師打招呼，你會點做？", ans:"wave",
-   wrong:["ignore","phone","walkAway"], hint:"望住對方，揮揮手講「再見」"},
+   wrong:["ignore","phone","walkAway"], hint:"望住對方，揮揮手講「再見」", vals:["respect"], sum:"離開時望住對方揮揮手講「再見」。"},
 
   /* ---------- 一臂之遙 ---------- */
   {id:"d1", station:"distance", target:"distance", scene:"distTalk", type:"dist",
    prompt:"同同學傾偈，你哋應該相隔幾遠？", ans:"right",
-   wrong:["tooclose","toofar","hug"], hint:"保持一臂之遙，唔好黐埋一齊"},
+   wrong:["tooclose","toofar","hug"], hint:"保持一臂之遙，唔好黐埋一齊", vals:["empathy","respect"], sum:"傾偈保持一臂之遙，唔好黐埋一齊，顧住對方感受。"},
   {id:"d2", station:"distance", target:"distance", scene:"distTeacher", type:"dist",
    prompt:"同老師傾偈，你哋應該相隔幾遠？", ans:"right",
-   wrong:["tooclose","toofar","hug"], hint:"同老師傾偈，一樣要保持一臂之遙"},
+   wrong:["tooclose","toofar","hug"], hint:"同老師傾偈，一樣要保持一臂之遙", vals:["empathy","respect"], sum:"同老師傾偈一樣要保持距離，唔好貼住人哋。"},
   {id:"d3", station:"distance", target:"distance", scene:"distQueue", type:"dist", hard:true,
    prompt:"排隊時，你應該同前面嘅同學相隔幾遠？", ans:"right",
-   wrong:["tooclose","toofar","hug"], hint:"排隊要保持一臂之遙，唔好貼住人哋"},
+   wrong:["tooclose","toofar","hug"], hint:"排隊要保持一臂之遙，唔好貼住人哋", vals:["law","empathy"], sum:"排隊要守規矩，保持一臂之遙就唔會撞到人。"},
 
   /* ---------- 眼神接觸 ---------- */
   {id:"e1", station:"eye", target:"eye", scene:"eyeTalk", type:"eye",
    prompt:"同老師傾偈，你嘅眼睛應該望邊？", ans:"up",
-   wrong:["down","side","phone"], hint:"要望住對方嘅眼睛，唔好望地下"},
+   wrong:["down","side","phone"], hint:"要望住對方嘅眼睛，唔好望地下", vals:["respect","empathy"], sum:"同人傾偈要望住對方，咁先顯得有禮貌。"},
   {id:"e2", station:"eye", target:"eye", scene:"eyeFriend", type:"eye",
    prompt:"同學邀請你一齊玩，你應該點望？", ans:"up",
-   wrong:["down","side","phone"], hint:"望住對方嘅眼睛先係有禮貌"},
+   wrong:["down","side","phone"], hint:"望住對方嘅眼睛先係有禮貌", vals:["empathy","respect"], sum:"有人邀請你，要望住對方嘅眼睛先答。"},
   {id:"e3", station:"eye", target:"eye", scene:"eyeTalk", type:"eye", hard:true,
    prompt:"有同學同你講嘢，你嘅眼睛應該望邊？", ans:"up",
-   wrong:["down","side","phone"], hint:"有人同你講嘢，要望住對方"},
+   wrong:["down","side","phone"], hint:"有人同你講嘢，要望住對方", vals:["empathy"], sum:"有人同你講嘢，就望住佢，唔好望地下。"},
 
   /* ---------- 聽一步指令 ---------- */
   {id:"i1", station:"instruction", target:"instruction", scene:"objects", type:"obj",
    prompt:"聽指令：請你攞起枱上嗰本紅色嘅書。", ans:"redbook",
-   wrong:["greenbook","bluecup","yellowbag"], hint:"要揀「紅色嘅書」"},
+   wrong:["greenbook","bluecup","yellowbag"], hint:"要揀「紅色嘅書」", vals:["responsibility","commitment"], sum:"聽清楚指令就去做，做自己份工。"},
   {id:"i2", station:"instruction", target:"instruction", scene:"objects", type:"obj",
    prompt:"聽指令：請你攞嗰枝藍色嘅筆。", ans:"bluepen",
-   wrong:["redbook","yellowbag","redapple"], hint:"要揀「藍色嘅筆」"},
+   wrong:["redbook","yellowbag","redapple"], hint:"要揀「藍色嘅筆」", vals:["responsibility"], sum:"聽指令揀返啱嘅嘢，唔可以隨便揀。"},
   {id:"i3", station:"instruction", target:"instruction", scene:"objects", type:"obj", hard:true,
    prompt:"聽指令：請你攞嗰個綠色嘅杯。", ans:"greencup",
-   wrong:["bluecup","redbook","greenbook"], hint:"要揀「綠色嘅杯」"}
+   wrong:["bluecup","redbook","greenbook"], hint:"要揀「綠色嘅杯」", vals:["responsibility","diligence"], sum:"「綠色嘅杯」要聽得仔細，認真先做得到。"}
 ];
 
 const ACT_CAPTION={
@@ -1680,7 +1724,20 @@ function showDemo(){
   if(!G||!G.correctHtml){ card.classList.remove("on"); return; }
   document.getElementById("demoBody").innerHTML=G.correctHtml;
   document.getElementById("demoSay").innerHTML="正確做法：<b>"+G.correctLabel+"</b>　"+G.demoNote;
+  document.getElementById("demoSum").innerHTML=summaryHtml(G.cur);
   card.classList.add("on");
+}
+/* 本題小結：一句總結 + 連到嘅價值觀（教育局十二種首要價值觀） */
+function summaryHtml(q){
+  if(!q) return "";
+  let h='<div class="sumline">🎯 <b>本題小結</b>：'+(q.sum||"做啱咗就係有禮貌嘅做法。")+'</div>';
+  const vs=(q.vals||[]).filter(function(id){ return VALUE_MAP[id]; });
+  if(vs.length){
+    h+='<div class="sumline">🏷️ <b>連到嘅價值觀</b>：'+
+       vs.map(function(id){ const v=VALUE_MAP[id]; return '<span class="vtag">'+v.icon+' '+v.name+'</span>'; }).join("")+'</div>';
+    h+='<div class="vdesc">'+vs.map(function(id){ const v=VALUE_MAP[id]; return v.icon+' '+v.name+'：'+v.desc; }).join("<br>")+'</div>';
+  }
+  return h;
 }
 function hideDemo(){ document.getElementById("demoCard").classList.remove("on"); }
 function optionSpeech(o){
@@ -2096,6 +2153,32 @@ function renderRecord(){
       '<div class="mb"><i style="width:'+pct+'%"></i></div>'+
       '<div class="mv">'+st.ok+'/'+st.try+'</div></div>');
   });
+  renderValueTable();
+}
+/* 十二種首要價值觀對照表：邊幾條題目連去邊個價值觀 */
+function renderValueTable(){
+  const box=document.getElementById("recValues");
+  if(!box) return;
+  box.innerHTML="";
+  VALUES.forEach(function(v){
+    const qs=QUESTIONS.filter(function(q){ return (q.vals||[]).indexOf(v.id)>=0; });
+    box.insertAdjacentHTML("beforeend",'<div class="vrow">'+
+      '<div class="vi" style="background:'+v.color+'">'+v.icon+'</div>'+
+      '<div><div class="vn">'+v.name+'</div><div class="vq">'+
+        (qs.length? qs.map(function(q){ return q.id; }).join(" ") : "暫時冇題目連到")+
+      '</div></div>'+
+      '<div class="vd">'+v.desc+'</div>'+
+      '<div class="vc">'+qs.length+' 題</div></div>');
+  });
+}
+/* 將答案轉成中文說明（speak 本身就係中文，其他題型要查對照表） */
+function answerLabel(q){
+  if(!q) return "";
+  if(q.type==="act")  return ACT_CAPTION[q.ans]||q.ans;
+  if(q.type==="dist") return DIST_CAPTION[q.ans]||q.ans;
+  if(q.type==="eye")  return EYE_CAPTION[q.ans]||q.ans;
+  if(q.type==="obj")  return OBJ_CAPTION[q.ans]||q.ans;
+  return q.ans;
 }
 function exportCSV(){
   const rows=[["學習目標","首次答對次數","總嘗試次數","掌握度"]];
@@ -2107,6 +2190,25 @@ function exportCSV(){
   rows.push(["總星星",S.stars,"",""]);
   rows.push(["完成局數",S.rounds,"",""]);
   rows.push(["首次答對率",(S.totalTry?Math.round(S.totalOk/S.totalTry*100):0)+"%","",""]);
+  /* ── 十二種首要價值觀對照（教育局《價值觀教育》）── */
+  rows.push([]);
+  rows.push(["十二種首要價值觀對照","意思","扣連題目","題數"]);
+  VALUES.forEach(function(v){
+    const qs=QUESTIONS.filter(function(q){ return (q.vals||[]).indexOf(v.id)>=0; });
+    rows.push([v.icon+" "+v.name, v.desc,
+      qs.length? qs.map(function(q){ return q.id+" "+q.prompt; }).join(" | ") : "（暫時冇題目扣連）",
+      qs.length]);
+  });
+  /* ── 逐題小結同價值觀扣連 ── */
+  rows.push([]);
+  rows.push(["題目編號","桌上遊戲站","學習目標","題目","正確做法","扣連價值觀","本題小結"]);
+  QUESTIONS.forEach(function(q){
+    const st=STATIONS.filter(function(s){ return s.id===q.station; })[0];
+    const tg=TARGETS.filter(function(t){ return t.id===q.target; })[0];
+    const vs=(q.vals||[]).filter(function(id){ return VALUE_MAP[id]; })
+                  .map(function(id){ return VALUE_MAP[id].icon+" "+VALUE_MAP[id].name; }).join("、");
+    rows.push([q.id, st?st.name:"", tg?tg.name:"", q.prompt, answerLabel(q), vs, q.sum||""]);
+  });
   const csv="\uFEFF"+rows.map(function(r){
     return r.map(function(c){ return '"'+String(c).replace(/"/g,'""')+'"'; }).join(",");
   }).join("\r\n");
