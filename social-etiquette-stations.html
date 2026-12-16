@@ -469,7 +469,7 @@ h2.sec small{font-weight:600;color:var(--ink2);font-size:.78em}
 
     <div class="note">
       <b>老師小貼士</b><br>
-      • 全部 <span class="kbd">9</span> 個場景：多謝、唔該、聖誕快樂、學業進步、請你食、早晨／再見、一臂之遙、眼神接觸、聽指令。<br>
+      • 全部 <span class="kbd">9</span> 個場景：多謝、唔該、聖誕快樂、新年快樂、請你食、早晨／再見、一臂之遙、眼神接觸、聽指令。<br>
       • 每題出現會先<b>讀出題目</b>，讀完先開放選項，等學生聽清楚先揀答案。<br>
       • 撳咗選項會<b>讀出嗰個選項嘅讀音</b>，聽完再撳「✅ 確認答案」先評分。<br>
       • 每局 <span class="kbd">10</span> 題，答對即刻有星星；答錯唔會扣分，可以再試。<br>
@@ -674,7 +674,7 @@ const TARGETS = [
   {id:"thankyou", name:"收禮物講「多謝」",   phrase:"多謝",     color:"#E0568A", icon:"🎁"},
   {id:"please",   name:"受幫助講「唔該」",   phrase:"唔該",     color:"#3B6BE0", icon:"🤝"},
   {id:"merry",    name:"聖誕講「聖誕快樂」", phrase:"聖誕快樂", color:"#31A45B", icon:"🎄"},
-  {id:"study",    name:"新年講「學業進步」", phrase:"學業進步", color:"#E0544A", icon:"🧧"},
+  {id:"study",    name:"拜年講「新年快樂」", phrase:"新年快樂", color:"#E0544A", icon:"🧧"},
   {id:"share",    name:"分食物俾同學",        phrase:"請你食",   color:"#FF8A3C", icon:"🍎"},
   {id:"greet",    name:"講「早晨／再見」",    phrase:"早晨・再見", color:"#2AA8B8", icon:"🌅"},
   {id:"distance", name:"保持一臂之遙",        phrase:"一臂之遙", color:"#7C5CE0", icon:"📏"},
@@ -686,7 +686,7 @@ const STATIONS = [
   {id:"birthday",  name:"生日會",   phrase:"多謝",     color:"#E0568A", icon:"🎂", desc:"收禮物要講「多謝」"},
   {id:"please",    name:"請人幫手", phrase:"唔該",     color:"#3B6BE0", icon:"🤝", desc:"受幫助要講「唔該」"},
   {id:"christmas", name:"聖誕節",   phrase:"聖誕快樂", color:"#31A45B", icon:"🎄", desc:"同大家講「聖誕快樂」"},
-  {id:"lny",       name:"農曆新年", phrase:"學業進步", color:"#E0544A", icon:"🧧", desc:"拜年要講「學業進步」"},
+  {id:"lny",       name:"農曆新年", phrase:"新年快樂", color:"#E0544A", icon:"🧧", desc:"拜年講「新年快樂・恭喜發財」"},
   {id:"share",     name:"分享食物", phrase:"請你食",   color:"#FF8A3C", icon:"🍎", desc:"遞食物俾同學"},
   {id:"greet",     name:"早晨再見", phrase:"早晨・再見", color:"#2AA8B8", icon:"🌅", desc:"同老師同學打招呼"},
   {id:"distance",  name:"一臂之遙", phrase:"一臂之遙", color:"#7C5CE0", icon:"📏", desc:"傾偈保持適當距離"},
@@ -729,30 +729,30 @@ const QUESTIONS = [
   /* 聖誕節：聖誕快樂 */
   {id:"c1", station:"christmas", target:"merry", scene:"xmas", type:"speak",
    prompt:"聖誕聯歡會見到老師，你會點講？", ans:"聖誕快樂",
-   wrong:["多謝","唔該","學業進步"], hint:"聖誕節見面要講「聖誕快樂」"},
+   wrong:["多謝","唔該","早晨"], hint:"聖誕節見面要講「聖誕快樂」"},
   {id:"c2", station:"christmas", target:"merry", scene:"xmas", type:"act",
    prompt:"見到同學，你會點做？", ans:"wave",
    wrong:["ignore","phone","walkAway"], hint:"望住對方，揮手微笑講「聖誕快樂」"},
   {id:"c3", station:"christmas", target:"thankyou", scene:"unwrap", type:"speak",
    prompt:"你收到聖誕禮物，你會點講？", ans:"多謝",
-   wrong:["聖誕快樂","學業進步","唔該"], hint:"收禮物講「多謝」，唔係「聖誕快樂」"},
+   wrong:["聖誕快樂","恭喜發財","唔該"], hint:"收禮物講「多謝」，唔係「聖誕快樂」"},
   {id:"c4", station:"christmas", target:"merry", scene:"xmas", type:"speak", hard:true,
    prompt:"同學祝你聖誕快樂，你可以點回覆？", ans:"聖誕快樂",
    wrong:["新年快樂","多謝","恭喜發財"], hint:"聖誕節要回「聖誕快樂」，唔係「新年快樂」"},
 
-  /* 農曆新年：學業進步 */
-  {id:"l1", station:"lny", target:"study", scene:"lny", type:"speak",
-   prompt:"老師祝你新年快樂，你會點回覆？", ans:"學業進步",
-   wrong:["新年快樂","多謝","唔好意思"], hint:"老師祝福你，回一句「學業進步」"},
+  /* 農曆新年：新年快樂・恭喜發財 */
+  {id:"l1", station:"lny", target:"study", scene:"lnyFriend", type:"speak",
+   prompt:"你想同同學拜年，你會點講？", ans:"新年快樂",
+   wrong:["早晨","再見","多謝老師"], hint:"新年同同學講「新年快樂」"},
   {id:"l2", station:"lny", target:"study", scene:"lny", type:"speak",
-   prompt:"同學祝你新年快樂，你會點回覆？", ans:"學業進步",
-   wrong:["唔該","多謝","對唔住"], hint:"朋友祝福你，回「學業進步」"},
+   prompt:"老師祝你新年快樂，你可以點回覆？", ans:"恭喜發財",
+   wrong:["早晨","聖誕快樂","唔該"], hint:"老師祝福你，回一句「恭喜發財」"},
   {id:"l3", station:"lny", target:"study", scene:"envelope", type:"act",
    prompt:"你收到一個利是，你會點做？", ans:"receiveEnvelope",
-   wrong:["takeAlone","ignore","walkAway"], hint:"雙手接過，講「多謝，恭喜發財」"},
+   wrong:["takeAlone","ignore","walkAway"], hint:"雙手接過，講「多謝老師，恭喜發財」"},
   {id:"l4", station:"lny", target:"study", scene:"lny", type:"act", hard:true,
    prompt:"你想同老師拜年，你會點做？", ans:"bow",
-   wrong:["standIgnore","phone","walkAway"], hint:"望住對方，拱手微笑講「學業進步」"},
+   wrong:["standIgnore","phone","walkAway"], hint:"望住對方，拱手微笑講「新年快樂，多謝老師」"},
 
   /* 分享食物 */
   {id:"s1", station:"share", target:"share", scene:"share", type:"act",
@@ -1157,7 +1157,7 @@ function sceneBox(kind){
     g+=kid({x:170,y:200,s:.62,pose:"bow",shirt:"#E23B3B",hair:HAIR[0],skin:SKIN[0]});
     g+=kid({x:300,y:200,s:.62,pose:"bow",shirt:"#E8A33C",hair:HAIR[3],skin:SKIN[2]});
     g+=pEnvelope(235,142,.7);
-    g+=label(14,8,118,"學業進步");
+    g+=label(14,8,118,"新年快樂");
   }
   if(kind==="envelope"){
     g+=`<rect x="0" y="0" width="${W}" height="${H}" fill="#FFF0EE"/>`;
@@ -1248,6 +1248,21 @@ function sceneBox(kind){
           <circle cx="22" cy="23" r="5" fill="#B9B2A2"/><circle cx="36" cy="23" r="5" fill="#B9B2A2"/><circle cx="50" cy="23" r="5" fill="#B9B2A2"/></g>`;
     g+=label(14,8,118,"望住對方");
   }
+  if(kind==="lnyFriend"){
+    g+=`<rect x="0" y="0" width="${W}" height="${H}" fill="#FFF0EE"/>`;
+    g+=`<g transform="translate(400,4)"><rect x="-3" y="-16" width="6" height="18" fill="#9A6A2E"/>
+        <ellipse cx="0" cy="24" rx="23" ry="27" fill="#E23B3B" stroke="#B32A2A" stroke-width="3"/>
+        <path d="M-23 24 h46 M0 -3 v54" stroke="#F7B03C" stroke-width="3"/>
+        <rect x="-9" y="-8" width="18" height="6" rx="2" fill="#F0B429"/><rect x="-9" y="49" width="18" height="6" rx="2" fill="#F0B429"/>
+        <path d="M-5 55 v13 M0 55 v17 M5 55 v13" stroke="#F0B429" stroke-width="3"/></g>`;
+    g+=`<g transform="translate(56,118) rotate(45)"><rect x="-34" y="-34" width="68" height="68" rx="8" fill="#E23B3B" stroke="#B32A2A" stroke-width="4"/>
+        <text x="0" y="16" text-anchor="middle" font-size="46" font-weight="800" fill="#FFD86B" font-family="inherit">福</text></g>`;
+    g+=`<rect x="0" y="200" width="${W}" height="10" fill="#E7D6C4"/>`;
+    g+=kid({x:166,y:200,s:.62,pose:"bow",shirt:"#E23B3B",hair:HAIR[0],skin:SKIN[0]});
+    g+=kid({x:296,y:200,s:.62,pose:"bow",shirt:"#E8A33C",hair:HAIR[3],skin:SKIN[2]});
+    g+=pEnvelope(232,140,.66);
+    g+=label(14,8,118,"新年快樂");
+  }
   if(kind==="objects"){
     g+=`<rect x="0" y="0" width="${W}" height="${H}" fill="#FFF6E6"/>`;
     g+=`<rect x="14" y="176" width="412" height="16" rx="8" fill="#C98A4B"/><rect x="34" y="190" width="14" height="34" rx="6" fill="#A86F35"/><rect x="392" y="190" width="14" height="34" rx="6" fill="#A86F35"/>`;
@@ -1322,7 +1337,7 @@ function actIcon(kind){
    圖片一旦載入唔到，就自動換返原本手畫 SVG，唔會開天窗。
    ============================================================ */
 const SCENE_ART={gift:"scene-gift",giftOffer:"scene-gift-offer",unwrap:"scene-unwrap",shelf:"scene-shelf",door:"scene-door",
-  xmas:"scene-xmas",lny:"scene-lny",envelope:"scene-envelope",share:"scene-share",greet:"scene-greet",
+  xmas:"scene-xmas",lny:"scene-lny",lnyFriend:"scene-lny-friend",envelope:"scene-envelope",share:"scene-share",greet:"scene-greet",
   bye:"scene-bye",distTalk:"scene-dist-talk",distTeacher:"scene-dist-teacher",distQueue:"scene-dist-queue",
   eyeTalk:"scene-eye-talk",eyeFriend:"scene-eye-friend",objects:"scene-objects"};
 const STATION_ART={birthday:"scene-gift",please:"scene-shelf",christmas:"scene-xmas",lny:"scene-lny",
@@ -1711,7 +1726,7 @@ function judge(btn,o){
               : (q.ans==="offerFood"||q.ans==="offerCup") ? "請你食"
               : (q.ans==="receive"||q.ans==="smileReceive") ? "多謝"
               : q.ans==="receiveEnvelope" ? "恭喜發財"
-              : q.ans==="bow" ? "學業進步"
+              : q.ans==="bow" ? "新年快樂"
               : "請你食";
     if(!G.statDone){
       if(!S.stats[q.target]) S.stats[q.target]={ok:0,try:0};

@@ -68,6 +68,12 @@ SCENES = {
     "scene-lny": (
         CHILD + " bowing with hands clasped together in front, greeting the " + TEACHER +
         ", red lucky envelopes and a red chinese decoration on the wall behind"),
+    "scene-lny-friend": (
+        CHILD + " and " + PEER + " standing face to face greeting each other for lunar "
+        "new year, both smiling, the child in the yellow t-shirt bowing slightly with his "
+        "hands clasped together in front and the child in the green t-shirt doing the same "
+        "back to him, two red lucky envelopes and a red chinese knot decoration on the wall "
+        "behind them"),
     "scene-envelope": (
         CHILD + " receiving a red lucky envelope with both hands from a smiling adult woman "
         "wearing an orange top, at a home entrance with a red chinese decoration on the door "
