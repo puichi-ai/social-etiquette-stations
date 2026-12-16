@@ -49,7 +49,7 @@ python -m http.server 8765 --bind 127.0.0.1
 
 - **讀題先解鎖**：等學生聽清楚先可以答，避免「亂撳」。
 - **揀完先確認**：撳卡只係「揀咗 + 讀出讀音」，撳「確認」先評分，減少誤觸送答。
-- **答完必出示範卡**：答對或連錯 2 次之後，右邊會出現「📘 正確做法示範」——用同一個角色示範正確行為，把記憶焦點拉返去正向行為。
+- **答完必出示範卡**：答對、或答錯（第一次就出），都會出現「📘 正確做法示範」——用同一個角色示範正確行為，把記憶焦點拉返去正向行為，唔會淨係記住嗰個負面做法。答錯之後學生可以再試同一題，試啱先計星星。
 - 答錯唔扣分、冇倒數、冇 Game Over。
 
 ---
@@ -114,8 +114,9 @@ python -m http.server 8765 --bind 127.0.0.1
 
 ```
 social d/
-├─ social-etiquette-single.html   ← 單機版（圖片內嵌）
-├─ social-etiquette-stations.html ← 資料夾版
+├─ index.html                      ← GitHub Pages 版（= 資料夾版）
+├─ social-etiquette-single.html    ← 單機版（圖片內嵌，1.8 MB）
+├─ social-etiquette-stations.html  ← 資料夾版
 ├─ images/                        ← 42 幅 JPG 插畫
 ├─ TEACHER-GUIDE.md               ← 呢份手冊
 └─ tools/                         ← AI 生成插畫嘅工具鏈
@@ -123,8 +124,9 @@ social d/
    ├─ fetch-art.py  ← 攞生成結果 → 下載 → 壓縮去 images/
    ├─ retry-art.py  ← 撞到速率限制時，自動隔 70 秒重試
    ├─ build-single.py ← 由資料夾版打包出單機版
-   ├─ apply-ui.py / apply-js.py ← 介面改版嘅 splice script
-   └─ raw/          ← AI 生成嘅原圖（1K）
+   ├─ check-content.py ← 題庫自查（重複 id／答案太接近／語法平衡）
+   ├─ push-repo.py  ← 用 GitHub MCP 推上 GitHub
+   └─ raw/          ← AI 生成嘅原圖（1K，不入 Git）
 ```
 
 改插畫流程：

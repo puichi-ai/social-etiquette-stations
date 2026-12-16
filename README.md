@@ -12,10 +12,22 @@
 
 | 檔案 | 點用 | 適合邊種情況 |
 |---|---|---|
-| **`social-etiquette-single.html`**（1.8 MB） | **雙擊就得**（42 幅插畫已 base64 內嵌） | 想一個檔 Send 畀其他老師、傳去平板、U 盤帶去學校 |
+| **`index.html`**（本倉庫） | 雙擊就得（圖片由同目錄 `images/` 載入） | 喺 GitHub Pages 直接玩、或者下載成 ZIP 帶去學校 |
+| `social-etiquette-single.html`（1.8 MB，本機版） | **雙擊就得**（42 幅插畫已 base64 內嵌） | 想一個檔 Send 畀其他老師、傳去平板、U 盤帶去學校 |
 | `social-etiquette-stations.html` + `images/` | 雙擊（需同目錄嘅 `images/`） | 想自己改插畫、改題目、改內容 |
 
+> **關於單機版**：因為 GitHub MCP 連接器每次上載上限約 500 KB，而單機版（1.8 MB）超出太多，
+> 所以倉庫暫時只載資料夾版（`index.html` ＋ `images/`），功能完全一樣。
+> 想拎單機版，可以在有 `images/` 嘅情況下跑 `python tools/build-single.py` 重新打包。
+
 兩份都係完全離線，唔會上網，唔會上傳任何學生資料。
+
+### 線上版
+
+開咗 GitHub Pages 之後可以直接喺瀏覽器玩：
+<https://puichi-ai.github.io/social-etiquette-stations/>
+
+> 首次開 Pages：倉庫 **Settings → Pages → Source 揀「Deploy from a branch」→ branch 揀 `main`、folder 揀 `/ (root)`** → Save。
 
 ---
 
@@ -91,17 +103,18 @@ KPI（總星星／完成局數／首次答對率／徽章）＋ 9 項學習目�
 
 ```
 social-etiquette-stations/
-├─ social-etiquette-single.html   ← 單機版（雙擊呢個）
-├─ social-etiquette-stations.html ← 資料夾版
-├─ images/                        ← 42 幅 AI 生成插畫（jpg）
-├─ TEACHER-GUIDE.md               ← 教師手冊（完整玩法、老師區、記錄匯出）
-├─ tools/                         ← AI 生成插畫嘅工具鏈
-│  ├─ gen-art.py    ← prompt 庫（角色／畫風寫死，唔好改）
-│  ├─ fetch-art.py  ← 攞生成結果 → 下載 → 壓縮去 images/
-│  ├─ retry-art.py  ← 撞速率限制時自動隔 70 秒重試
-│  ├─ build-single.py ← 由資料夾版打包出單機版
-│  ├─ apply-ui.py / apply-js.py ← 介面改版嘅 splice script
-│  └─ push-github.py ← 用 GitHub MCP 推上 GitHub
+├─ index.html                      ← GitHub Pages 版（= 資料夾版，圖片由 images/ 載入）
+├─ social-etiquette-single.html    ← 單機版（雙擊呢個；用 tools/build-single.py 由 index.html 打包）
+├─ social-etiquette-stations.html  ← 資料夾版（開發／改內容用）
+├─ images/                         ← 42 幅 AI 生成插畫（jpg）
+├─ TEACHER-GUIDE.md                ← 教師手冊（完整玩法、老師區、記錄匯出）
+├─ tools/                          ← AI 生成插畫同維護嘅工具鏈
+│  ├─ gen-art.py       ← prompt 庫（角色／畫風寫死，唔好改）
+│  ├─ fetch-art.py     ← 攞生成結果 → 下載 → 壓縮去 images/
+│  ├─ retry-art.py     ← 撞速率限制時自動隔 70 秒重試
+│  ├─ build-single.py  ← 由資料夾版打包出單機版
+│  ├─ check-content.py ← 題庫自查（重複 id／答案太接近／語法平衡）
+│  └─ push-repo.py     ← 用 GitHub MCP push_files 推上 GitHub
 └─ .gitignore
 ```
 
@@ -119,6 +132,9 @@ python tools/fetch-art.py
 
 # 4. 重新打包單機版
 python tools/build-single.py
+
+# 5. 自查題庫（可選但建議）
+python tools/check-content.py
 ```
 
 ---

@@ -56,24 +56,32 @@ def collect_single():
 
 
 def collect_index():
-    return [('index.html', read_text('social-etiquette-single.html'))]
+    """GitHub Pages 用 index.html（資料夾版，圖片由 images/ 載入）。"""
+    return [('index.html', read_text('social-etiquette-stations.html'))]
 
 
-def collect_images(chunk=None, total=1):
-    """位元組直傳：JSON 用 \\uXXXX 表示，GitHub 端如果自動 base64 就會變返正確圖片。"""
-    all_files = []
+def collect_images(chunk=None, max_bytes=180 * 1024):
+    """位元組直傳：JSON 用 \\uXXXX 表示，connector 會自動 base64，GitHub 收到真 JPEG。
+
+    依總位元組切成多批，每批細過 connector 上限；chunk=None 代表全部一次過（會爆）。
+    """
     img_dir = os.path.join(ROOT, 'images')
-    for f in sorted(os.listdir(img_dir)):
-        if not f.lower().endswith('.jpg'):
-            continue
-        all_files.append(f)
-    # 平均分幾批，每批個 args 唔好太大
-    per = (len(all_files) + total - 1) // total
-    part = all_files[chunk * per:(chunk + 1) * per] if chunk is not None else all_files
+    files = sorted(f for f in os.listdir(img_dir) if f.lower().endswith('.jpg'))
+    sizes = dict((f, os.path.getsize(os.path.join(img_dir, f))) for f in files)
+
+    batches, cur, size = [[]], 0, 0
+    for f in files:
+        if size + sizes[f] > max_bytes and batches[-1]:
+            batches.append([])
+            size = 0
+        batches[-1].append(f)
+        size += sizes[f]
+
     out = []
-    for f in part:
-        raw = open(os.path.join(img_dir, f), 'rb').read()
-        out.append(('images/' + f, raw.decode('latin-1')))
+    for b in (batches if chunk is None else [batches[chunk]]):
+        for f in b:
+            raw = open(os.path.join(img_dir, f), 'rb').read()
+            out.append(('images/' + f, raw.decode('latin-1')))
     return out
 
 
@@ -93,11 +101,9 @@ def main():
         files = collect_index()
         msg = '加入 index.html（單機版，供 GitHub Pages 直接遊玩）'
     elif group.startswith('images'):
-        chunk, total = 0, 1
-        if ':' in group:
-            chunk, total = [int(x) for x in group.split(':', 1)[1].split('/')]
-        files = collect_images(chunk, total)
-        msg = '加入 AI 生成插畫（第 %d/%d 批，共 42 幅）' % (chunk + 1, total)
+        chunk = int(group.split(':')[1]) if ':' in group else None
+        files = collect_images(chunk)
+        msg = '加入 AI 生成插畫（%d 幅，第 %s 批）' % (len(files), (chunk + 1) if chunk is not None else '全部')
     else:
         print('! 未知 group：%s' % group)
         sys.exit(1)
