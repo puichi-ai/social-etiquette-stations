@@ -1367,6 +1367,8 @@ const ART_FILES={};
 });
 const ART_SRC={};
 Object.keys(ART_FILES).forEach(function(k){ ART_SRC[k]=ART_BASE+ART_FILES[k]; });
+/* GitHub Pages 版會另外載入 images/art-*.js（base64 圖庫）；有就用佢，冇就照行 images/ */
+if(window.ART_B64){ Object.keys(window.ART_B64).forEach(function(k){ if(ART_SRC[k]) ART_SRC[k]=window.ART_B64[k]; }); }
 /* ART-SRC-END */
 /* 出一張 AI 插畫；載入失敗自動換返向量後備圖 */
 function artImg(key,alt){

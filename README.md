@@ -12,13 +12,16 @@
 
 | 檔案 | 點用 | 適合邊種情況 |
 |---|---|---|
-| **`index.html`**（本倉庫） | 雙擊就得（圖片由同目錄 `images/` 載入） | 喺 GitHub Pages 直接玩、或者下載成 ZIP 帶去學校 |
-| `social-etiquette-single.html`（1.8 MB，本機版） | **雙擊就得**（42 幅插畫已 base64 內嵌） | 想一個檔 Send 畀其他老師、傳去平板、U 盤帶去學校 |
-| `social-etiquette-stations.html` + `images/` | 雙擊（需同目錄嘅 `images/`） | 想自己改插畫、改題目、改內容 |
+| **`index.html`**（本倉庫） | 雙擊就得（插畫由 `images/art-*.js` 嘅 base64 圖庫載入） | 喺 GitHub Pages 直接玩、或者下載成 ZIP 帶去學校 |
+| `social-etiquette-single.html`（1.8 MB，本機版） | **雙擊就得**（43 幅插畫已 base64 內嵌，一個檔搞掂） | 想一個檔 Send 畀其他老師、傳去平板、U 盤帶去學校 |
+| `social-etiquette-stations.html` + `images/*.jpg` | 雙擊（需同目錄嘅 `images/`） | 想自己改插畫、改題目、改內容 |
 
-> **關於單機版**：因為 GitHub MCP 連接器每次上載上限約 500 KB，而單機版（1.8 MB）超出太多，
-> 所以倉庫暫時只載資料夾版（`index.html` ＋ `images/`），功能完全一樣。
-> 想拎單機版，可以在有 `images/` 嘅情況下跑 `python tools/build-single.py` 重新打包。
+> **點解倉庫用 `images/art-*.js` 而唔係 `images/*.jpg`？**
+> 呢個倉庫係經 GitHub MCP 連接器上載嘅，該連接器會把檔案內容做 UTF-8 編碼，
+> jpg 這種二進位檔會被「展開」成壞檔（`ff d8` → `c3 bf c3 98`），瀏覽器開唔到。
+> 所以倉庫版本改用 **base64 文字圖庫**：`images/art-01.js` … `art-08.js`，
+> 每個檔載入自己嗰部分圖，`index.html` 自動優先用佢。
+> 本機版（`social-etiquette-stations.html` + `images/*.jpg`）完全唔受影響，仍然用返真 jpg。
 
 兩份都係完全離線，唔會上網，唔會上傳任何學生資料。
 
@@ -103,16 +106,18 @@ KPI（總星星／完成局數／首次答對率／徽章）＋ 9 項學習目�
 
 ```
 social-etiquette-stations/
-├─ index.html                      ← GitHub Pages 版（= 資料夾版，圖片由 images/ 載入）
-├─ social-etiquette-single.html    ← 單機版（雙擊呢個；用 tools/build-single.py 由 index.html 打包）
+├─ index.html                      ← GitHub Pages 版（配 images/art-*.js 圖庫）
+├─ social-etiquette-single.html    ← 單機版（雙擊呢個；用 tools/build-single.py 打包）
 ├─ social-etiquette-stations.html  ← 資料夾版（開發／改內容用）
-├─ images/                         ← 42 幅 AI 生成插畫（jpg）
+├─ images/                         ← 43 幅 AI 生成插畫（jpg，本機版用）
+│  └─ art-01.js … art-08.js        ← 同批插畫嘅 base64 圖庫（倉庫 Pages 版用）
 ├─ TEACHER-GUIDE.md                ← 教師手冊（完整玩法、老師區、記錄匯出）
 ├─ tools/                          ← AI 生成插畫同維護嘅工具鏈
 │  ├─ gen-art.py       ← prompt 庫（角色／畫風寫死，唔好改）
 │  ├─ fetch-art.py     ← 攞生成結果 → 下載 → 壓縮去 images/
 │  ├─ retry-art.py     ← 撞速率限制時自動隔 70 秒重試
 │  ├─ build-single.py  ← 由資料夾版打包出單機版
+│  ├─ build-web.py     ← 打包出 Pages 版（index.html + art-*.js）
 │  ├─ check-content.py ← 題庫自查（重複 id／答案太接近／語法平衡）
 │  └─ push-repo.py     ← 用 GitHub MCP push_files 推上 GitHub
 └─ .gitignore

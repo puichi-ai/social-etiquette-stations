@@ -104,7 +104,7 @@ python -m http.server 8765 --bind 127.0.0.1
 
 ## 圖片
 
-- 42 幅 AI 生成插畫（640×360 場景 / 480×320 選項卡），同一個角色（黃衫小明）同一個畫風，同《小故事大次序》一致。
+- 43 幅 AI 生成插畫（640×360 場景 / 480×320 選項卡），同一個角色（黃衫小明）同一個畫風，同《小故事大次序》一致。
 - 物件題（紅書／藍筆⋯）用**內嵌向量圖**而唔係 AI 圖：AI 會亂加表情同多餘物件，顏色同物件要 100% 準先可以評分。
 - 萬一圖片載入唔到，會自動換返內嵌嘅向量後備圖，唔會開天窗。
 
@@ -114,16 +114,17 @@ python -m http.server 8765 --bind 127.0.0.1
 
 ```
 social d/
-├─ index.html                      ← GitHub Pages 版（= 資料夾版）
+├─ index.html                      ← GitHub Pages 版（配 images/art-*.js 圖庫）
 ├─ social-etiquette-single.html    ← 單機版（圖片內嵌，1.8 MB）
 ├─ social-etiquette-stations.html  ← 資料夾版
-├─ images/                        ← 42 幅 JPG 插畫
+├─ images/                        ← 43 幅 JPG 插畫（＋ art-*.js base64 圖庫，倉庫版用）
 ├─ TEACHER-GUIDE.md               ← 呢份手冊
 └─ tools/                         ← AI 生成插畫嘅工具鏈
    ├─ gen-art.py    ← prompt 庫（角色／畫風／每張圖嘅描述）
    ├─ fetch-art.py  ← 攞生成結果 → 下載 → 壓縮去 images/
    ├─ retry-art.py  ← 撞到速率限制時，自動隔 70 秒重試
    ├─ build-single.py ← 由資料夾版打包出單機版
+   ├─ build-web.py  ← 打包出 Pages 版（index.html + images/art-*.js）
    ├─ check-content.py ← 題庫自查（重複 id／答案太接近／語法平衡）
    ├─ push-repo.py  ← 用 GitHub MCP 推上 GitHub
    └─ raw/          ← AI 生成嘅原圖（1K，不入 Git）

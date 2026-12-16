@@ -28,8 +28,10 @@ TOOL_FILES = [
     'fetch-art.py',      # 下載 + 壓縮
     'retry-art.py',      # 限速重生
     'build-single.py',   # 打包單機版
+    'build-web.py',      # 打包 Pages 版（index.html + art-*.js）
     'check-content.py',  # 題庫自查
     'push-repo.py',      # 呢個 script 本身
+    'fix-repo-images.py',  # 遠端插畫修正（base64 圖庫）
 ]
 
 
@@ -56,8 +58,8 @@ def collect_single():
 
 
 def collect_index():
-    """GitHub Pages 用 index.html（資料夾版，圖片由 images/ 載入）。"""
-    return [('index.html', read_text('social-etiquette-stations.html'))]
+    """GitHub Pages 用 index.html（由 build-web.py 產生：載入 images/art-*.js 圖庫）。"""
+    return [('index.html', read_text('index.html'))]
 
 
 def collect_images(chunk=None, max_bytes=180 * 1024):
