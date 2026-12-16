@@ -30,6 +30,7 @@ TOOL_FILES = [
     'build-single.py',   # 打包單機版
     'build-web.py',      # 打包 Pages 版（index.html + art-*.js）
     'check-content.py',  # 題庫自查
+    'add-values.py',     # 批量加入 vals（價值觀扣連）同 sum（本題小結）
     'push-repo.py',      # 呢個 script 本身
     'fix-repo-images.py',  # 遠端插畫修正（base64 圖庫）
 ]
@@ -95,13 +96,13 @@ def main():
 
     if group == 'code':
         files = collect_code()
-        msg = '《禮儀小站》社交禮儀桌遊：資料夾版 + 教師指引 + AI 插畫工具鏈'
+        msg = '《禮儀小站》：加入十二種首要價值觀扣連同每題小結，更新教師指引'
     elif group == 'single':
         files = collect_single()
-        msg = '加入單機版（42 幅插畫已 base64 內嵌，1.8 MB，雙擊即玩）'
+        msg = '加入單機版（43 幅插畫已 base64 內嵌，1.85 MB，雙擊即玩）'
     elif group == 'index':
         files = collect_index()
-        msg = '加入 index.html（單機版，供 GitHub Pages 直接遊玩）'
+        msg = '更新 index.html（GitHub Pages 版：加入十二種首要價值觀扣連）'
     elif group.startswith('images'):
         chunk = int(group.split(':')[1]) if ':' in group else None
         files = collect_images(chunk)
